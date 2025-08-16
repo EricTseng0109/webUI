@@ -1,0 +1,139 @@
+{
+  "system": {
+    "name": "Biomedical Motion Analysis System",
+    "version": "1.0.0",
+    "debug": true,
+    "frontend_port": 8080,
+    "backend_port": 5001
+  },
+  "api_endpoints": {
+    "base_url": "http://localhost:5001",
+    "gait_analysis": {
+      "scone": "/api/scone/gait-analysis",
+      "opengym": "/api/opengym/gait-data", 
+      "mocap": "/api/mocap/gait-data",
+      "processing": "/api/gait/process",
+      "export": "/api/gait/export"
+    },
+    "emg_processing": "/api/emg/process",
+    "osim_conversion": "/api/convert-osim-to-gltf"
+  },
+  "data_paths": {
+    "mocap_base": "simulation/mocap_EMG_EEG_data",
+    "mocap_gait_slicing": "simulation/mocap_EMG_EEG_data/data_1009/path1_01/preprocessing/gait_slicing",
+    "mocap_output": "simulation/mocap_EMG_EEG_data/data_1009/path1_01/preprocessing/output/H0918",
+    "opensim_output": "simulation/OpenSim_API/sys_output_files",
+    "ceinms_output": "simulation/mocap_EMG_EEG_data/CEINMSexecution_output/path1_25",
+    "geometry_path": "backend/osim_conversion/Geometry"
+  },
+  "gait_analysis": {
+    "enabled": true,
+    "auto_detect_events": true,
+    "real_time_sync": true,
+    "default_thresholds": {
+      "heel_strike": 0.5,
+      "toe_off": 0.3,
+      "min_cycle_duration": 0.8
+    },
+    "supported_formats": [".json", ".csv", ".mat", ".sto", ".c3d", ".trc"],
+    "sampling_rates": {
+      "default": 100,
+      "emg": 1000,
+      "mocap": 100,
+      "force_plates": 1000
+    }
+  },
+  "emg_processing": {
+    "enabled": true,
+    "default_filters": {
+      "highpass_freq": 20,
+      "lowpass_freq": 450,
+      "notch_freq": 50,
+      "envelope_freq": 6
+    },
+    "channels": {
+      "max_channels": 16,
+      "default_names": [
+        "Biceps", "Triceps", "Quadriceps", "Hamstring", 
+        "Gastrocnemius", "Tibialis", "Deltoid", "Pectoralis"
+      ]
+    }
+  },
+  "visualization": {
+    "charts": {
+      "max_data_points": 2000,
+      "update_interval": 50,
+      "default_colors": [
+        "#667eea", "#48bb78", "#ed8936", "#f56565", 
+        "#9b59b6", "#1abc9c", "#e67e22", "#3498db"
+      ]
+    },
+    "3d_viewer": {
+      "camera_distance": 5,
+      "animation_fps": 60,
+      "floor_size": 50
+    }
+  },
+  "export_options": {
+    "formats": {
+      "csv": true,
+      "opensim": true,
+      "ceinms": true,
+      "matlab": true,
+      "json": true
+    },
+    "compression": {
+      "enabled": false,
+      "format": "zip"
+    }
+  },
+  "performance": {
+    "max_memory_usage": 512,
+    "min_frame_rate": 30,
+    "enable_monitoring": true,
+    "optimization": {
+      "auto_reduce_quality": true,
+      "memory_cleanup_interval": 60000
+    }
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "backend/logs/system.log",
+    "max_size": "10MB",
+    "backup_count": 5
+  },
+  "security": {
+    "cors_enabled": true,
+    "allowed_origins": ["http://localhost:8080"],
+    "max_file_size": "50MB"
+  },
+  "components": {
+    "emg_uploader": {
+      "enabled": true,
+      "enhanced_version": true
+    },
+    "mocap_uploader": {
+      "enabled": true
+    },
+    "gait_analysis": {
+      "enabled": true,
+      "display_modes": ["overview", "cycles", "parameters", "comparison"]
+    },
+    "skeletal_viewer": {
+      "enabled": true
+    },
+    "ceinms_results": {
+      "enabled": true
+    },
+    "video_generator": {
+      "enabled": true,
+      "formats": ["mp4", "webm"],
+      "max_duration": 60
+    }
+  },
+  "experimental_features": {
+    "real_time_streaming": false,
+    "machine_learning": false,
+    "cloud_processing": false
+  }
+}

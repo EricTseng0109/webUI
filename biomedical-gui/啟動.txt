@@ -1,0 +1,80 @@
+#!/bin/bash
+# Biomedical Motion Analysis System Startup Script
+
+echo "🧬 Starting Biomedical Motion Analysis System..."
+
+# Create necessary directories
+echo "📁 Creating directory structure..."
+mkdir -p simulation/mocap_EMG_EEG_data/data_1009/path1_01/preprocessing/gait_slicing
+mkdir -p simulation/mocap_EMG_EEG_data/data_1009/path1_01/preprocessing/output/H0918
+mkdir -p simulation/OpenSim_API/sys_output_files
+mkdir -p simulation/mocap_EMG_EEG_data/CEINMSexecution_output/path1_25
+mkdir -p backend/logs
+mkdir -p styles
+mkdir -p components
+mkdir -p js
+
+# Check if Python is available
+if ! command -v python3 &> /dev/null; then
+    echo "❌ Python 3 is required but not installed."
+    echo "Please install Python 3.8 or higher."
+    exit 1
+fi
+
+# Check if Node.js is available (for serving files)
+if ! command -v node &> /dev/null; then
+    echo "⚠️ Node.js not found. Using Python's built-in server."
+    USE_NODE=false
+else
+    USE_NODE=true
+fi
+
+# Install Python dependencies
+echo "📦 Installing Python dependencies..."
+cd backend
+if [ ! -d "venv" ]; then
+    echo "Creating virtual environment..."
+    python3 -m venv venv
+fi
+
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
+
+# Start backend API server
+echo "🚀 Starting backend API server on port 5001..."
+python gait_analysis_api.py &
+BACKEND_PID=$!
+
+# Wait for backend to start
+sleep 3
+
+# Start frontend server
+cd ..
+echo "🌐 Starting frontend server..."
+
+if [ "$USE_NODE" = true ]; then
+    # Using Node.js server
+    if [ ! -f "package.json" ]; then
+        npm init -y
+        npm install http-server
+    fi
+    npx http-server -p 8080 -c-1 &
+    FRONTEND_PID=$!
+    echo "Frontend available at: http://localhost:8080"
+else
+    # Using Python's built-in server
+    python3 -m http.server 8080 &
+    FRONTEND_PID=$!
+    echo "Frontend available at: http://localhost:8080"
+fi
+
+echo ""
+echo "✅ System started successfully!"
+echo "🔗 Frontend: http://localhost:8080"
+echo "🔗 Backend API: http://localhost:5001"
+echo ""
+echo "Press Ctrl+C to stop all services"
+
+# Wait for interrupt signal
+trap 'kill $BACKEND_PID $FRONTEND_PID; exit' INT
+wait

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GUI</title>
+    
+    <!-- Three.js Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    
+    <!-- Chart Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@2.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.2.1/dist/chartjs-plugin-annotation.min.js"></script>
+    <script src="https://unpkg.com/uplot@1.6.24/dist/uPlot.iife.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/uplot@1.6.24/dist/uPlot.min.css">
+  
+    <!-- Plotly.js for Enhanced EMG and Gait Visualization -->
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    
+    <!-- Main Stylesheets -->
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/emg-enhanced.css">
+    <link rel="stylesheet" href="styles/enhanced-system.css">
+    
+    <!-- Gait Analysis Styles -->
+    <link rel="stylesheet" href="styles/gait-analysis.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-content">
+            <h1>🧬 Biomedical Motion Analysis System GUI</h1>
+            <div class="system-status">
+                <span id="system-status" class="status-indicator">● Ready</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        
+        <!-- Left Panel: Data Input & Controls -->
+        <div class="left-panel">
+            <!-- Component 1: EMG Data Uploader -->
+            <div class="component-section" id="emg-uploader-section">
+                <div class="section-header">
+                    <h3>📊 EMG Data Input</h3>
+                    <div class="section-status" id="emg-status">Waiting</div>
+                </div>
+                <div class="section-content" id="emg-uploader-content">
+                    <!-- EMG uploader component will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Component 2: MOCAP Data Uploader -->
+            <div class="component-section" id="mocap-uploader-section">
+                <div class="section-header">
+                    <h3>🎯 MOCAP Data Input</h3>
+                    <div class="section-status" id="mocap-status">Waiting</div>
+                </div>
+                <div class="section-content" id="mocap-uploader-content">
+                    <!-- MOCAP uploader component will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Component 3: Processing Controller -->
+            <div class="component-section" id="processing-controller-section">
+                <div class="section-header">
+                    <h3>⚙️ Processing Control</h3>
+                    <div class="section-status" id="processing-status">Ready</div>
+                </div>
+                <div class="section-content" id="processing-controller-content">
+                    <!-- Processing controller will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Component 4: Video Generator -->
+            <div class="component-section" id="video-generator-section">
+                <div class="section-header">
+                    <h3>🎬 Video Export</h3>
+                    <div class="section-status" id="video-status">Inactive</div>
+                </div>
+                <div class="section-content" id="video-generator-content">
+                    <!-- Video generator will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Panel: 3D Model Viewer -->
+        <div class="center-panel">
+            <!-- Component 6: 3D Skeletal Model Viewer -->
+            <div class="component-section main-viewer" id="skeletal-viewer-section">
+                <div class="section-header">
+                    <h3>🦴 3D Skeletal Model</h3>
+                    <div class="viewer-controls">
+                        <button id="reset-camera" class="control-btn">📷 Reset View</button>
+                        <button id="toggle-wireframe" class="control-btn">🔲 Wireframe</button>
+                        <button id="toggle-axes" class="control-btn">📐 Axes</button>
+                    </div>
+                </div>
+                <div class="section-content viewer-content" id="skeletal-viewer-content">
+                    <!-- Your 3D viewer will be integrated here -->
+                    <div id="viewer" class="three-viewer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Analysis Results -->
+        <div class="right-panel">
+            <!-- Component 5:  Gait Analysis Display -->
+            <div class="component-section" id="gait-analysis-section">
+                <div class="section-header">
+                    <h3>👟 Gait Analysis</h3>
+                    <div class="section-status" id="gait-status">No Data</div>
+                </div>
+                <div class="section-content" id="gait-analysis-content">
+                    <!-- Enhanced Gait analysis component will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Component 7: Filtered EMG Display -->
+            <div class="component-section" id="filtered-emg-section">
+                <div class="section-header">
+                    <h3>📈 Filtered EMG Signals</h3>
+                    <div class="section-status" id="filtered-emg-status">No Data</div>
+                </div>
+                <div class="section-content" id="filtered-emg-content">
+                    <!-- Filtered EMG charts will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Component 8: CEINMS Results Display -->
+            <div class="component-section" id="ceinms-results-section">
+                <div class="section-header">
+                    <h3>💪 CEINMS Muscle Analysis</h3>
+                    <div class="section-status" id="ceinms-status">No Data</div>
+                </div>
+                <div class="section-content" id="ceinms-results-content">
+                    <!-- CEINMS results will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Panel: Timeline Control -->
+    <div class="bottom-panel">
+        <!-- Component 9: Main Control Panel -->
+        <div class="component-section timeline-section" id="main-control-section">
+            <div class="section-header">
+                <h3>⏯️ Timeline Control</h3>
+                <div class="playback-info">
+                    <span id="current-time">0.00s</span> / <span id="total-duration">0.00s</span>
+                </div>
+            </div>
+            <div class="section-content timeline-content" id="main-control-content">
+                <!-- Timeline control will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p id="loading-message">Processing data...</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Component Scripts (Modular) -->
+    <script src="components/EMGUploader.js"></script>
+    <script src="components/MOCAPUploader.js"></script>
+    <script src="components/PreprocessingController.js"></script>
+    <script src="components/VideoGenerator.js"></script>
+    
+    <!-- Gait Analysis Component -->
+    <script src="components/GaitAnalysisDisplay.js"></script>
+    
+    <script src="components/SkeletalModelViewer.js"></script>
+    
+    <script src="components/CEINMSResultsDisplay.js"></script>
+    
+    <!-- Enhanced EMG Integration -->
+    <script src="components/UnifiedEMGSystem.js"></script>
+    <script src="components/EnhancedGaitAnalysis.js"></script>
+    
+    <!-- Main Application Script -->
+    <script src="js/main.js"></script>
+</body>
+</html>
